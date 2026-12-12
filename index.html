@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mot Juste — traducteur hors ligne</title>
+<meta name="description" content="Traducteur FR / EN / PT / ES qui fonctionne sans internet, instantané, avec les nuances, l'argot et les faux-amis expliqués." />
+<meta name="theme-color" content="#F3F1EA" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="assets/icon-180.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="home" href="index.html" aria-label="Retour à l'accueil">←</a>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">Mj</span>
+    <div>
+      <h1>Mot Juste</h1>
+      <p class="tagline">Traducteur local · FR · EN · PT · ES</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btn-status" class="status" type="button" title="État du moteur hors ligne">
+      <span class="status-dot" id="status-dot"></span><span id="status-text">Initialisation…</span>
+    </button>
+    <button id="btn-settings" class="icon-btn" type="button" aria-label="Réglages">Réglages</button>
+  </div>
+</header>
+
+<main class="work">
+  <section class="pane pane-src" aria-label="Texte à traduire">
+    <div class="langs" id="langs-src" role="group" aria-label="Langue source"></div>
+    <textarea id="src" spellcheck="false" placeholder="Écris, colle ou dicte ton texte…" rows="6"></textarea>
+    <div class="pane-foot">
+      <span class="meta" id="src-meta">0 caractère</span>
+      <div class="foot-actions">
+        <button id="btn-mic" class="ghost" type="button" hidden>Dicter</button>
+        <button id="btn-clear" class="ghost" type="button">Effacer</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rail">
+    <button id="btn-swap" class="swap" type="button" aria-label="Inverser les langues">⇄</button>
+  </div>
+
+  <section class="pane pane-out" aria-label="Traduction">
+    <div class="langs" id="langs-tgt" role="group" aria-label="Langue cible"></div>
+    <div class="out" id="out" contenteditable="true" spellcheck="false" aria-live="polite"><span class="placeholder">La traduction apparaît ici, instantanément.</span></div>
+    <div class="alerts" id="alerts" hidden></div>
+    <div class="pane-foot">
+      <span class="meta" id="latency"></span><span class="mode-badge" id="mode-badge" hidden>IA en ligne</span>
+      <div class="foot-actions">
+        <button id="btn-remember" class="ghost accent" type="button" hidden>Enregistrer ma correction</button>
+        <button id="btn-copy" class="ghost" type="button">Copier</button>
+        <button id="btn-speak" class="ghost" type="button">Écouter</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="nuances" id="nuances" hidden>
+  <div class="nuances-head">
+    <h2>Les nuances que le moteur rate</h2>
+    <p id="nuances-sub"></p>
+  </div>
+  <div class="nuances-list" id="nuances-list"></div>
+</section>
+
+<aside class="panel" id="panel" hidden aria-label="Réglages">
+  <div class="panel-inner">
+    <button class="panel-close" id="panel-close" type="button" aria-label="Fermer">✕</button>
+    <h2>Réglages</h2>
+
+    <section class="panel-block">
+      <h3>Mode soigné (IA en ligne)</h3>
+      <p class="hint">Par défaut, tout est traduit sur l'appareil. En activant ce mode, tes phrases partent chez Google (Gemini 3.8) pour une traduction de qualité supérieure : expressions idiomatiques, registre, nuances. La clé reste sur cet appareil, elle n'est jamais publiée dans l'app. Hors connexion, Mot Juste repasse tout seul en local.</p>
+      <label class="switch">
+        <input type="checkbox" id="ai-on" />
+        <span>Utiliser Gemini quand je suis en ligne</span>
+      </label>
+      <input class="ai-key" id="ai-key" type="password" placeholder="Clé API Google AI Studio" autocomplete="off" spellcheck="false" />
+      <p class="hint" id="ai-state">Clé non enregistrée.</p>
+    </section>
+
+    <section class="panel-block">
+      <h3>Hors ligne</h3>
+      <p class="hint" id="cache-info">—</p>
+      <div class="pair-grid" id="pair-grid"></div>
+      <button class="primary" id="btn-prepare" type="button">Tout préparer pour un usage hors ligne</button>
+      <div class="bar" id="dl-bar" hidden><span id="dl-fill"></span></div>
+      <p class="hint" id="dl-label"></p>
+    </section>
+
+    <section class="panel-block">
+      <h3>Mes corrections</h3>
+      <p class="hint">Quand une traduction est mauvaise, enregistre la bonne version : Mot Juste la réappliquera.</p>
+      <div class="rule-form">
+        <input id="rule-wrong" placeholder="Ce que le moteur écrit" />
+        <input id="rule-right" placeholder="Ce qu'il faut écrire" />
+        <button class="primary small" id="rule-add" type="button">Ajouter</button>
+      </div>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <section class="panel-block">
+      <h3>Mémoire de traduction</h3>
+      <p class="hint">Les phrases que tu as validées à la main. Elles reviennent telles quelles, sans repasser par le moteur.</p>
+      <ul class="rules" id="tms"></ul>
+    </section>
+
+    <section class="panel-block">
+      <h3>À propos</h3>
+      <p class="hint">Moteur : Bergamot (Firefox Translations), modèles compressés exécutés en WebAssembly sur ta machine. Aucun texte n'est envoyé nulle part. FR ↔ EN · EN ↔ PT · EN ↔ ES, les échanges FR ↔ PT passent par l'anglais.</p>
+    </section>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="app.js"></script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
